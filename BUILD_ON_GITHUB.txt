@@ -1,0 +1,16 @@
+SHADOW REBORN 0.2 — ANDROID BUILD GUIDE
+
+ЦЕ ПОВНИЙ АРХІВ ПРОЄКТУ. Усередині є src/main.c, Makefile та workflow.
+
+1) Розпакуй ZIP у файловому менеджері / ZArchiver.
+2) Завантаж Makefile, README_UK.txt, CONTROLS.txt і теку src у корінь GitHub-репозиторію.
+3) Workflow має бути розміщений саме за шляхом .github/workflows/build.yml.
+   Якщо Android приховує .github, створи цей файл вручну на GitHub:
+   Add file -> Create new file -> введи .github/workflows/build.yml
+   і встав вміст файлу build.yml з архіву.
+4) Commit changes.
+5) Actions -> Build PSP EBOOT -> Run workflow.
+6) Після успіху завантаж artifact Shadow-Reborn-PSP-EBOOT — там буде EBOOT.PBP.
+
+Увага: ZIP містить вихідний код і налаштування збірки, НЕ готовий EBOOT.PBP.
+PBP створиться тільки після успішного запуску GitHub Actions.
