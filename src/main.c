@@ -20,10 +20,8 @@ PSP_MAIN_THREAD_ATTR(THREAD_ATTR_USER | THREAD_ATTR_VFPU);
 #define PI 3.14159265358979323846f
 
 static unsigned int __attribute__((aligned(16))) list[262144];
-static unsigned int __attribute__((aligned(16))) fb0[BUF_WIDTH * SCREEN_H];
-static unsigned int __attribute__((aligned(16))) fb1[BUF_WIDTH * SCREEN_H];
 
-typedef struct { float x, y, z; unsigned int color; } Vertex;
+typedef struct { unsigned int color; float x, y, z; } Vertex;
 
 typedef struct {
     float x, ground, vy;
@@ -47,16 +45,16 @@ static void draw_poly(Vertex *v, int count) {
         GU_VERTEX_32BITF | GU_COLOR_8888 | GU_TRANSFORM_2D, count, 0, v);
 }
 static void rect(float x,float y,float w,float h,unsigned int c) {
-    Vertex v[4]={{x,y,0,c},{x+w,y,0,c},{x+w,y+h,0,c},{x,y+h,0,c}};
+    Vertex v[4]={{c,x,y,0},{c,x+w,y,0},{c,x+w,y+h,0},{c,x,y+h,0}};
     draw_poly(v,4);
 }
 static void circle(float x,float y,float r,unsigned int c) {
     Vertex v[22]; int i;
-    v[0].x=x; v[0].y=y; v[0].z=0; v[0].color=c;
+    v[0].color=c; v[0].x=x; v[0].y=y; v[0].z=0;
     for(i=0;i<=20;i++) {
         float a=2.0f*PI*(float)i/20.0f;
-        v[i+1].x=x+cosf(a)*r; v[i+1].y=y+sinf(a)*r;
-        v[i+1].z=0; v[i+1].color=c;
+        v[i+1].color=c; v[i+1].x=x+cosf(a)*r; v[i+1].y=y+sinf(a)*r;
+        v[i+1].z=0;
     }
     draw_poly(v,22);
 }
@@ -65,8 +63,8 @@ static void line(float x1,float y1,float x2,float y2,float width,unsigned int c)
     Vertex v[4];
     if(len<0.01f) return;
     nx=-dy*width/(2.0f*len); ny=dx*width/(2.0f*len);
-    v[0]=(Vertex){x1+nx,y1+ny,0,c}; v[1]=(Vertex){x2+nx,y2+ny,0,c};
-    v[2]=(Vertex){x2-nx,y2-ny,0,c}; v[3]=(Vertex){x1-nx,y1-ny,0,c};
+    v[0]=(Vertex){c,x1+nx,y1+ny,0}; v[1]=(Vertex){c,x2+nx,y2+ny,0};
+    v[2]=(Vertex){c,x2-nx,y2-ny,0}; v[3]=(Vertex){c,x1-nx,y1-ny,0};
     draw_poly(v,4);
 }
 static float clampf(float v,float lo,float hi) { return v<lo?lo:(v>hi?hi:v); }
@@ -243,9 +241,9 @@ int main(void) {
     sceCtrlSetSamplingCycle(0); sceCtrlSetSamplingMode(PSP_CTRL_MODE_ANALOG);
     sceGuInit();
     sceGuStart(GU_DIRECT,list);
-    sceGuDrawBuffer(GU_PSM_8888,(void*)0,BUF_WIDTH);
-    sceGuDispBuffer(SCREEN_W,SCREEN_H,fb0,BUF_WIDTH);
-    sceGuDepthBuffer((void*)(BUF_WIDTH*SCREEN_H*4),BUF_WIDTH);
+    sceGuDrawBuffer(GU_PSM_8888,(void*)0x00000,BUF_WIDTH);
+    sceGuDispBuffer(SCREEN_W,SCREEN_H,(void*)0x88000,BUF_WIDTH);
+    sceGuDepthBuffer((void*)0x110000,BUF_WIDTH);
     sceGuOffset(2048-(SCREEN_W/2),2048-(SCREEN_H/2));
     sceGuViewport(2048,2048,SCREEN_W,SCREEN_H);
     sceGuDepthRange(0xc350,0x2710);
